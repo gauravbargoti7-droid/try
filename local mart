@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LocalMart Bhopal — Admin Web Panel (Standalone)</title>
+  <style>
+    :root {
+      --lime: #E4FE58;
+      --dark: #1A1B1C;
+      --bg: #F4F4F0;
+      --card: #FFFFFF;
+      --text: #1A1B1C;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --danger: #EF4444;
+      --ok: #10B981;
+      --warn: #F59E0B;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 60px; }
+    button, input, select, textarea { font-family: inherit; font-size: 0.92rem; }
+    input, select, textarea {
+      width: 100%; padding: 0.65rem 0.85rem; border: 1.5px solid var(--border);
+      border-radius: 12px; background: #fff; color: var(--text); outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--dark); }
+    button { cursor: pointer; border: none; border-radius: 12px; font-weight: 700; transition: transform 0.1s; }
+    button:active { transform: scale(0.97); }
+    .btn-lime { background: var(--lime); color: var(--dark); padding: 0.65rem 1.1rem; }
+    .btn-dark { background: var(--dark); color: #fff; padding: 0.65rem 1.1rem; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text); padding: 0.5rem 0.85rem; }
+    .btn-danger-sm { background: #FEE2E2; color: #B91C1C; padding: 0.38rem 0.7rem; font-size: 0.78rem; border-radius: 8px; }
+    .btn-ok-sm { background: #D1FAE5; color: #065F46; padding: 0.38rem 0.7rem; font-size: 0.78rem; border-radius: 8px; }
+    .btn-lime-sm { background: var(--lime); color: var(--dark); padding: 0.38rem 0.75rem; font-size: 0.78rem; border-radius: 8px; }
+    .badge { display: inline-block; padding: 0.22rem 0.6rem; border-radius: 999px; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; }
+    .badge-dark { background: var(--dark); color: #fff; }
+    .badge-lime { background: var(--lime); color: var(--dark); }
+    .badge-ok { background: #D1FAE5; color: #065F46; }
+    .badge-warn { background: #FEF3C7; color: #92400E; }
+    .badge-danger { background: #FEE2E2; color: #B91C1C; }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 1rem; }
+    .topbar {
+      background: var(--dark); color: #fff; border-radius: 20px;
+      padding: 1rem 1.25rem; margin-bottom: 1rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 900; font-size: 1.15rem; }
+    .brand-dot { width: 12px; height: 12px; background: var(--lime); border-radius: 50%; display: inline-block; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .tab-btn { background: rgba(255,255,255,0.1); color: #fff; padding: 0.48rem 0.9rem; border-radius: 999px; font-size: 0.82rem; font-weight: 700; }
+    .tab-btn.active { background: var(--lime); color: var(--dark); }
+    .panel-card {
+      background: var(--card); border-radius: 18px; padding: 1.15rem;
+      margin-bottom: 1rem; border: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+    .panel-card h3 { font-size: 1rem; margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1rem; }
+    .stat-label { font-size: 0.74rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .stat-val { font-size: 1.4rem; font-weight: 900; margin-top: 0.25rem; }
+    .table-wrap { overflow-x: auto; width: 100%; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; min-width: 560px; }
+    th, td { text-align: left; padding: 0.65rem 0.6rem; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.74rem; text-transform: uppercase; color: var(--muted); }
+
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .login-card {
+      width: 100%; max-width: 440px; background: var(--card); border-radius: 24px;
+      padding: 1.75rem; border: 1px solid var(--border); box-shadow: 0 12px 35px rgba(0,0,0,0.08);
+    }
+    #toast {
+      position: fixed; top: 1rem; right: 1rem; z-index: 100;
+      background: var(--dark); color: var(--lime); padding: 0.75rem 1.1rem;
+      border-radius: 12px; font-weight: 700; font-size: 0.86rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2); display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast"></div>
+  <div id="app"></div>
+
+  <script>
+    // ====== SERVER API CONFIG (Future Connection) ======
+    // Replace localStorage calls with fetch(`${API_BASE}/...`) when your backend is ready.
+    const API_BASE = ''; // e.g. 'https://api.localmartbhopal.in/v1'
+    const STORAGE_KEY = 'localmart_bhopal_v3';
+
+    let currentUser = null;
+    let adminTab = 'users';
+    let pendingEventImageData = '';
+
+    function defaultState() {
+      return {
+        users: [
+          { id: 1, name: 'Super Admin', email: 'admin@localmart.in', role: 'admin', locked: false, online: true, phone: '9826000001' },
+          { id: 2, name: 'Sharma Kirana', email: 'vendor@localmart.in', role: 'vendor', locked: false, online: true, phone: '9826000002' },
+          { id: 3, name: 'Aman Verma', email: 'customer@localmart.in', role: 'customer', locked: false, online: true, phone: '9826000003' }
+        ],
+        shops: [
+          { id: 101, name: 'Sharma Kirana & General Store', area: 'Arera Colony, Bhopal', vendorEmail: 'vendor@localmart.in', gst: '23AABCG1234F1Z5', priority: 1, featured: true },
+          { id: 102, name: 'MP Nagar Fresh Mart', area: 'MP Nagar Zone 2, Bhopal', vendorEmail: 'mpnagar@localmart.in', gst: '23BBBCG5678F1Z2', priority: 2, featured: true },
+          { id: 103, name: 'Kolar Super Bazaar', area: 'Kolar Road, Bhopal', vendorEmail: 'kolar@localmart.in', gst: '23CCDCG1122F1Z1', priority: 3, featured: false }
+        ],
+        products: [
+          { id: 201, shopId: 101, name: 'Aashirvaad Atta 5kg', price: 245, stock: 30, unit: 'pack' },
+          { id: 202, shopId: 101, name: 'Fortune Sunflower Oil 1L', price: 145, stock: 24, unit: 'btl' },
+          { id: 205, shopId: 102, name: 'Basmati Rice 5kg', price: 420, stock: 18, unit: 'bag' }
+        ],
+        bills: [],
+        expenses: [
+          { id: 301, shopId: 101, title: 'Office & Server Maintenance', amount: 2400, date: new Date().toLocaleDateString('en-IN') }
+        ],
+        refunds: [],
+        supportNumbers: [
+          { id: 401, label: 'Main Helpline', number: '+91 755 400 1001', visible: true },
+          { id: 402, label: 'Refund Desk', number: '+91 755 400 1002', visible: true }
+        ],
+        events: [
+          { id: 501, title: 'Bhopal Food & Music Carnival', venue: 'DB Mall Ground, MP Nagar', date: '28 Dec 2026', price: 299, seats: 120, booked: 34 },
+          { id: 502, title: 'Lakeview Startup Meetup', venue: 'Boat Club, Bhopal', date: '05 Jan 2027', price: 149, seats: 60, booked: 18 }
+        ],
+        activeCall: null
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return Object.assign(defaultState(), JSON.parse(raw));
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2800);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = (document.getElementById('login-email')?.value || '').trim().toLowerCase();
+      const pass = (document.getElementById('login-pass')?.value || '').trim();
+      if (pass !== '1234') return showToast('Invalid password! Demo password is 1234');
+      const user = state.users.find(u => u.email.toLowerCase() === email);
+      if (!user) return showToast('Account nahi mila!');
+      if (user.role !== 'admin' && user.role !== 'subadmin' && user.role !== 'worker') {
+        return showToast('Sirf Admin, Sub-Admin ya Worker hi is panel mein login kar sakte hain!');
+      }
+      if (user.locked) return showToast('Yeh account locked hai!');
+      user.online = true;
+      currentUser = user;
+      saveState();
+      renderApp();
+      showToast(`Welcome, ${user.name}!`);
+    }
+
+    function logout() {
+      if (currentUser) {
+        const u = state.users.find(x => x.id === currentUser.id);
+        if (u) u.online = false;
+      }
+      currentUser = null;
+      saveState();
+      renderApp();
+    }
+
+    function toggleLock(id) {
+      const u = state.users.find(x => x.id === id);
+      if (!u) return;
+      u.locked = !u.locked;
+      saveState();
+      renderAdmin();
+      showToast(`${u.name} ${u.locked ? 'locked' : 'unlocked'}!`);
+    }
+
+    function toggleOnlineStatus(id) {
+      const u = state.users.find(x => x.id === id);
+      if (!u) return;
+      u.online = !u.online;
+      saveState();
+      renderAdmin();
+      showToast(`${u.name} is now ${u.online ? 'Online' : 'Offline'}`);
+    }
+
+    function deleteAdminUser(id) {
+      if (currentUser && currentUser.id === id) return showToast('Khud ki logged-in ID delete nahi kar sakte!');
+      state.users = state.users.filter(x => x.id !== id);
+      saveState();
+      renderAdmin();
+      showToast('ID deleted!');
+    }
+
+    function createAdminUser(e) {
+      e.preventDefault();
+      const name = (document.getElementById('new-user-name')?.value || '').trim();
+      const email = (document.getElementById('new-user-email')?.value || '').trim().toLowerCase();
+      const phone = (document.getElementById('new-user-phone')?.value || '').trim().replace(/\D/g, '');
+      const role = document.getElementById('new-user-role')?.value || 'worker';
+      if (!name || !email || phone.length !== 10) return showToast('Valid Name, Email aur 10-digit Mobile zaroori hai!');
+      if (state.users.some(u => u.email.toLowerCase() === email)) return showToast('Yeh Email ID pehle se registered hai!');
+      state.users.push({ id: Date.now(), name, email, role, locked: false, online: true, phone });
+      saveState();
+      renderAdmin();
+      showToast(`${role.toUpperCase()} ID created: ${email}`);
+    }
+
+    function getSortedShops() {
+      return [...state.shops].sort((a, b) => {
+        const fa = a.featured ? 1 : 0, fb = b.featured ? 1 : 0;
+        if (fa !== fb) return fb - fa;
+        return (a.priority ?? 50) - (b.priority ?? 50);
+      });
+    }
+
+    function addAdminShop(e) {
+      e.preventDefault();
+      const name = (document.getElementById('shop-name')?.value || '').trim();
+      const area = (document.getElementById('shop-area')?.value || '').trim();
+      const vendorEmail = (document.getElementById('shop-vendor-email')?.value || '').trim().toLowerCase();
+      const gst = (document.getElementById('shop-gst')?.value || '').trim();
+      const priority = Number(document.getElementById('shop-priority')?.value || 50);
+      const featured = !!document.getElementById('shop-featured')?.checked;
+      if (!name || !area || !vendorEmail) return showToast('Shop Name, Area aur Vendor Email zaroori hai!');
+      state.shops.unshift({ id: Date.now(), name, area, vendorEmail, gst, priority, featured });
+      saveState();
+      renderAdmin();
+      showToast(`Shop "${name}" added!`);
+    }
+
+    function toggleShopFeatured(id) {
+      const s = state.shops.find(x => x.id === id);
+      if (!s) return;
+      s.featured = !s.featured;
+      saveState();
+      renderAdmin();
+    }
+
+    function adjustShopPriority(id, delta) {
+      const s = state.shops.find(x => x.id === id);
+      if (!s) return;
+      s.priority = Math.max(1, (s.priority ?? 50) + delta);
+      saveState();
+      renderAdmin();
+    }
+
+    function deleteAdminShop(id) {
+      state.shops = state.shops.filter(s => s.id !== id);
+      state.products = state.products.filter(p => p.shopId !== id);
+      saveState();
+      renderAdmin();
+      showToast('Shop deleted!');
+    }
+
+    function handleEventPhotoUpload(input) {
+      const file = input?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        pendingEventImageData = ev.target.result || '';
+        const preview = document.getElementById('ev-photo-preview');
+        if (preview) { preview.src = pendingEventImageData; preview.style.display = 'block'; }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function getEventImage(ev) {
+      if (ev?.image) return ev.image;
+      return `https://placehold.co/600x300/1A1B1C/E4FE58?text=${encodeURIComponent((ev?.title || 'Event').split(' ').slice(0, 3).join(' '))}`;
+    }
+
+    function addEvent(e) {
+      e.preventDefault();
+      const title = (document.getElementById('ev-title')?.value || '').trim();
+      const venue = (document.getElementById('ev-venue')?.value || '').trim();
+      const date = (document.getElementById('ev-date')?.value || '').trim();
+      const price = Math.max(0, Number(document.getElementById('ev-price')?.value || 0));
+      const seats = Math.max(1, Number(document.getElementById('ev-seats')?.value || 50));
+      const imageUrl = (document.getElementById('ev-image')?.value || '').trim();
+      if (!title || !venue || !date) return showToast('Title, Venue aur Date zaroori hai!');
+      state.events.unshift({ id: Date.now(), title, venue, date, price, seats, booked: 0, image: pendingEventImageData || imageUrl });
+      pendingEventImageData = '';
+      saveState();
+      renderAdmin();
+      showToast(`Event "${title}" created!`);
+    }
+
+    function deleteEvent(id) {
+      state.events = state.events.filter(ev => ev.id !== id);
+      saveState();
+      renderAdmin();
+      showToast('Event deleted!');
+    }
+
+    function addSupportNumber(e) {
+      e.preventDefault();
+      const label = (document.getElementById('sup-label')?.value || '').trim();
+      const number = (document.getElementById('sup-number')?.value || '').trim();
+      if (!label || !number) return showToast('Label aur number enter karein!');
+      state.supportNumbers.push({ id: Date.now(), label, number, visible: true });
+      saveState();
+      renderAdmin();
+    }
+
+    function toggleSupportVisibility(id) {
+      const s = state.supportNumbers.find(x => x.id === id);
+      if (s) { s.visible = !s.visible; saveState(); renderAdmin(); }
+    }
+
+    function deleteSupportNumber(id) {
+      state.supportNumbers = state.supportNumbers.filter(x => x.id !== id);
+      saveState();
+      renderAdmin();
+    }
+
+    function handleRefundDecision(id, status) {
+      const r = state.refunds.find(x => x.id === id);
+      if (r) { r.status = status; saveState(); renderAdmin(); showToast(`Refund ${status}!`); }
+    }
+
+    function answerCall() {
+      if (state.activeCall) { state.activeCall.status = 'connected'; saveState(); renderAdmin(); }
+    }
+
+    function endCall() {
+      state.activeCall = null; saveState(); renderAdmin();
+    }
+
+    function addExpense(e) {
+      e.preventDefault();
+      const title = (document.getElementById('exp-title')?.value || '').trim();
+      const amount = Math.max(1, Number(document.getElementById('exp-amt')?.value || 0));
+      if (!title) return;
+      state.expenses.unshift({ id: Date.now(), shopId: 0, title, amount, date: new Date().toLocaleDateString('en-IN') });
+      saveState();
+      renderAdmin();
+      showToast('Expense added!');
+    }
+
+    function printHisabReport() {
+      const totalIn = state.bills.reduce((s, b) => s + b.total, 0);
+      const totalOut = state.expenses.reduce((s, e) => s + e.amount, 0);
+      const w = window.open('', '_blank', 'width=720,height=650');
+      if (!w) { window.print(); return; }
+      w.document.write(`<html><head><title>LocalMart Admin Hisab</title><style>body{font-family:sans-serif;padding:24px;}table{width:100%;border-collapse:collapse;margin-top:12px;}th,td{border-bottom:1px solid #ddd;padding:8px;text-align:left;}</style></head><body><h2>LocalMart Bhopal — Admin Hisab Report</h2><p>Incoming: ₹${totalIn} | Outgoing: ₹${totalOut} | Net: ₹${totalIn - totalOut}</p><table><thead><tr><th>Expense</th><th>Date</th><th>Amount</th></tr></thead><tbody>${state.expenses.map(e => `<tr><td>${e.title}</td><td>${e.date}</td><td>₹${e.amount}</td></tr>`).join('')}</tbody></table></body></html>`);
+      w.document.close();
+      setTimeout(() => w.print(), 250);
+    }
+
+    function renderLogin() {
+      return `
+        <div class="login-wrap">
+          <div class="login-card">
+            <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.35rem;">
+              <span style="width:14px;height:14px;border-radius:50%;background:var(--lime);border:2px solid var(--dark);display:inline-block;"></span>
+              <h1 style="font-size:1.35rem;font-weight:900;">LocalMart Admin Panel</h1>
+            </div>
+            <p style="font-size:0.84rem;color:var(--muted);margin-bottom:1rem;">Standalone Web Portal for Admin, Sub-Admin & Workers</p>
+            <form onsubmit="handleLogin(event)" style="display:flex;flex-direction:column;gap:0.75rem;">
+              <div>
+                <label style="font-size:0.76rem;font-weight:700;">Staff Email ID</label>
+                <input id="login-email" type="email" value="admin@localmart.in" required />
+              </div>
+              <div>
+                <label style="font-size:0.76rem;font-weight:700;">Password</label>
+                <input id="login-pass" type="password" value="1234" required />
+              </div>
+              <button type="submit" class="btn-lime" style="padding:0.8rem;">Login to Admin Panel</button>
+            </form>
+            <div style="margin-top:0.85rem;font-size:0.75rem;color:var(--muted);text-align:center;">
+              API Status: <strong>Standalone Mode (LocalStorage)</strong> — Ready to connect to server
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderAdmin() {
+      const totalIn = state.bills.reduce((s, b) => s + b.total, 0);
+      const totalOut = state.expenses.reduce((s, e) => s + e.amount, 0);
+      const isManager = currentUser.role === 'admin' || currentUser.role === 'subadmin';
+      let body = '';
+
+      if (adminTab === 'users') {
+        body = `
+          <div class="panel-card">
+            <h3>Create New ID (Sub Admin / Worker / Vendor / Customer)</h3>
+            <form onsubmit="createAdminUser(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:0.65rem;align-items:end;">
+              <div><label style="font-size:0.75rem;font-weight:700;">Full Name</label><input id="new-user-name" placeholder="Rahul Sharma" required /></div>
+              <div><label style="font-size:0.75rem;font-weight:700;">Email ID</label><input id="new-user-email" type="email" placeholder="rahul@localmart.in" required /></div>
+              <div><label style="font-size:0.75rem;font-weight:700;">Mobile Number</label><input id="new-user-phone" type="tel" maxlength="10" placeholder="10-digit mobile" required /></div>
+              <div>
+                <label style="font-size:0.75rem;font-weight:700;">Role</label>
+                <select id="new-user-role">
+                  <option value="subadmin">1. Sub Admin</option>
+                  <option value="worker">2. Worker</option>
+                  <option value="vendor">3. Vendor</option>
+                  <option value="customer">4. Customer</option>
+                </select>
+              </div>
+              <button type="submit" class="btn-lime" style="height:42px;">+ Create ID</button>
+            </form>
+          </div>
+          <div class="panel-card">
+            <h3>Registered Accounts (${state.users.length})</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Name</th><th>Email</th><th>Mobile</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                  ${state.users.map(u => `
+                    <tr>
+                      <td><strong>${u.name}</strong></td>
+                      <td>${u.email}</td>
+                      <td>${u.phone || 'Not Set'}</td>
+                      <td><span class="badge badge-dark">${u.role}</span></td>
+                      <td><button class="${u.online !== false ? 'btn-ok-sm' : 'btn-outline'}" onclick="toggleOnlineStatus(${u.id})">${u.online !== false ? '● Online' : '○ Offline'}</button></td>
+                      <td style="display:flex;gap:0.35rem;">
+                        <button class="${u.locked ? 'btn-ok-sm' : 'btn-danger-sm'}" onclick="toggleLock(${u.id})">${u.locked ? 'Unlock' : 'Lock'}</button>
+                        ${currentUser.id !== u.id ? `<button class="btn-danger-sm" onclick="deleteAdminUser(${u.id})">Delete</button>` : ''}
+                      </td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      } else if (adminTab === 'shops') {
+        const sorted = getSortedShops();
+        body = `
+          <div class="panel-card">
+            <h3>Add New Shop</h3>
+            <form onsubmit="addAdminShop(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.6rem;align-items:end;">
+              <input id="shop-name" placeholder="Shop Name" required />
+              <input id="shop-area" placeholder="Area / Location" required />
+              <input id="shop-vendor-email" type="email" placeholder="Vendor Email" required />
+              <input id="shop-gst" placeholder="GST Number" />
+              <input id="shop-priority" type="number" min="1" value="10" placeholder="Priority" />
+              <label style="display:flex;align-items:center;gap:0.4rem;height:42px;padding:0 0.5rem;border:1.5px solid var(--border);border-radius:12px;background:#fff;font-size:0.8rem;font-weight:700;">
+                <input id="shop-featured" type="checkbox" style="width:auto;" /> ★ Featured
+              </label>
+              <button type="submit" class="btn-lime" style="height:42px;">+ Add Shop</button>
+            </form>
+          </div>
+          <div class="panel-card">
+            <h3>Manage Shops & Priority (${sorted.length})</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Priority</th><th>Featured</th><th>Shop Name</th><th>Area</th><th>Action</th></tr></thead>
+                <tbody>
+                  ${sorted.map(s => `
+                    <tr>
+                      <td>
+                        <button class="btn-outline" style="padding:0.2rem 0.45rem;" onclick="adjustShopPriority(${s.id},-1)">▲</button>
+                        <strong> #${s.priority ?? 50} </strong>
+                        <button class="btn-outline" style="padding:0.2rem 0.45rem;" onclick="adjustShopPriority(${s.id},1)">▼</button>
+                      </td>
+                      <td><button class="${s.featured ? 'btn-lime-sm' : 'btn-outline'}" onclick="toggleShopFeatured(${s.id})">${s.featured ? '★ Featured' : '☆ Normal'}</button></td>
+                      <td><strong>${s.name}</strong><div style="font-size:0.74rem;color:var(--muted);">${s.vendorEmail}</div></td>
+                      <td>${s.area}</td>
+                      <td><button class="btn-danger-sm" onclick="deleteAdminShop(${s.id})">Delete</button></td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      } else if (adminTab === 'events' && isManager) {
+        body = `
+          <div class="panel-card">
+            <h3>Create New Event (Admin / Sub-Admin Only)</h3>
+            <form onsubmit="addEvent(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.6rem;align-items:end;">
+              <input id="ev-title" placeholder="Event Title" required />
+              <input id="ev-venue" placeholder="Venue" required />
+              <input id="ev-date" placeholder="Date (e.g. 15 Jan 2027)" required />
+              <input id="ev-price" type="number" min="0" value="199" placeholder="Price ₹" />
+              <input id="ev-seats" type="number" min="1" value="100" placeholder="Seats" />
+              <input id="ev-image" type="url" placeholder="Photo URL (Optional)" />
+              <input type="file" accept="image/*" onchange="handleEventPhotoUpload(this)" style="padding:0.42rem;" />
+              <button type="submit" class="btn-lime" style="height:42px;">+ Create Event</button>
+            </form>
+            <img id="ev-photo-preview" alt="Preview" style="display:none;margin-top:0.75rem;width:160px;height:95px;object-fit:cover;border-radius:12px;" />
+          </div>
+          <div class="panel-card">
+            <h3>Manage Events (${state.events.length})</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Photo</th><th>Title</th><th>Venue</th><th>Date</th><th>Price</th><th>Booked</th><th>Action</th></tr></thead>
+                <tbody>
+                  ${state.events.map(ev => `
+                    <tr>
+                      <td><img src="${getEventImage(ev)}" style="width:60px;height:38px;object-fit:cover;border-radius:8px;" /></td>
+                      <td><strong>${ev.title}</strong></td>
+                      <td>${ev.venue}</td>
+                      <td>${ev.date}</td>
+                      <td>₹${ev.price}</td>
+                      <td><span class="badge badge-ok">${ev.booked} / ${ev.seats}</span></td>
+                      <td><button class="btn-danger-sm" onclick="deleteEvent(${ev.id})">Delete</button></td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      } else if (adminTab === 'support') {
+        body = `
+          ${state.activeCall ? `
+            <div class="panel-card" style="background:var(--dark);color:#fff;border-color:var(--lime);">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+                <div><span class="badge badge-lime">${state.activeCall.status === 'ringing' ? 'Incoming Call' : 'Connected'}</span> <strong style="margin-left:0.5rem;">${state.activeCall.callerName} (${state.activeCall.callerPhone || ''})</strong></div>
+                <div style="display:flex;gap:0.5rem;">
+                  ${state.activeCall.status === 'ringing' ? `<button class="btn-lime" onclick="answerCall()">Answer</button>` : ''}
+                  <button class="btn-danger-sm" onclick="endCall()">End Call</button>
+                </div>
+              </div>
+            </div>` : ''}
+          <div class="panel-card">
+            <h3>Customer Care Numbers</h3>
+            <form onsubmit="addSupportNumber(event)" style="display:flex;flex-wrap:wrap;gap:0.6rem;margin-bottom:0.85rem;">
+              <input id="sup-label" placeholder="Label" style="flex:1;min-width:150px;" required />
+              <input id="sup-number" placeholder="+91 755 400 1001" style="flex:1;min-width:150px;" required />
+              <button type="submit" class="btn-lime">+ Add Number</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Label</th><th>Number</th><th>Customer View</th><th>Action</th></tr></thead>
+                <tbody>
+                  ${state.supportNumbers.map(s => `
+                    <tr>
+                      <td><strong>${s.label}</strong></td>
+                      <td>${s.number}</td>
+                      <td><button class="${s.visible ? 'btn-ok-sm' : 'btn-outline'}" onclick="toggleSupportVisibility(${s.id})">${s.visible ? 'Showing' : 'Hidden'}</button></td>
+                      <td><button class="btn-danger-sm" onclick="deleteSupportNumber(${s.id})">Delete</button></td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel-card">
+            <h3>Refund Requests (${state.refunds.length})</h3>
+            ${state.refunds.length === 0 ? '<p style="color:var(--muted);font-size:0.86rem;">No refund requests yet.</p>' : `
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Order</th><th>Customer</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+                  <tbody>
+                    ${state.refunds.map(r => `
+                      <tr>
+                        <td>#${r.orderId}</td><td>${r.customerName}</td><td>₹${r.amount}</td>
+                        <td><span class="badge badge-warn">${r.status}</span></td>
+                        <td style="display:flex;gap:0.35rem;">
+                          <button class="btn-ok-sm" onclick="handleRefundDecision(${r.id},'Approved')">Approve</button>
+                          <button class="btn-danger-sm" onclick="handleRefundDecision(${r.id},'Rejected')">Reject</button>
+                        </td>
+                      </tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>`}
+          </div>`;
+      } else {
+        body = `
+          <div class="panel-card">
+            <h3>Add Expense</h3>
+            <form onsubmit="addExpense(event)" style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+              <input id="exp-title" placeholder="Expense reason" style="flex:2;min-width:160px;" required />
+              <input id="exp-amt" type="number" placeholder="Amount ₹" style="flex:1;min-width:110px;" required />
+              <button type="submit" class="btn-dark">+ Add</button>
+            </form>
+          </div>
+          <div class="panel-card">
+            <h3>Admin Hisab Summary</h3>
+            <p style="margin-bottom:0.75rem;">Incoming: <strong>₹${totalIn}</strong> • Outgoing: <strong>₹${totalOut}</strong> • Net: <strong>₹${totalIn - totalOut}</strong></p>
+            <button class="btn-lime" onclick="printHisabReport()">Download / Print Hisab PDF</button>
+          </div>`;
+      }
+
+      document.getElementById('app').innerHTML = `
+        <div class="container">
+          <div class="topbar">
+            <div>
+              <div class="brand"><span class="brand-dot"></span> LocalMart Admin Panel</div>
+              <div style="font-size:0.78rem;color:#9CA3AF;">${currentUser.name} (${currentUser.role.toUpperCase()}) • Standalone Web Mode</div>
+            </div>
+            <div class="tabs">
+              <button class="tab-btn ${adminTab === 'users' ? 'active' : ''}" onclick="adminTab='users';renderAdmin()">Users & IDs</button>
+              <button class="tab-btn ${adminTab === 'shops' ? 'active' : ''}" onclick="adminTab='shops';renderAdmin()">Shops</button>
+              ${isManager ? `<button class="tab-btn ${adminTab === 'events' ? 'active' : ''}" onclick="adminTab='events';renderAdmin()">Events</button>` : ''}
+              <button class="tab-btn ${adminTab === 'support' ? 'active' : ''}" onclick="adminTab='support';renderAdmin()">Support & Refunds</button>
+              <button class="tab-btn ${adminTab === 'hisab' ? 'active' : ''}" onclick="adminTab='hisab';renderAdmin()">Hisab / PDF</button>
+              <button class="tab-btn" onclick="logout()">Logout</button>
+            </div>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-box"><div class="stat-label">Total Users</div><div class="stat-val">${state.users.length}</div></div>
+            <div class="stat-box"><div class="stat-label">Total Shops</div><div class="stat-val">${state.shops.length}</div></div>
+            <div class="stat-box"><div class="stat-label">Active Events</div><div class="stat-val">${state.events.length}</div></div>
+            <div class="stat-box"><div class="stat-label">Pending Refunds</div><div class="stat-val">${state.refunds.filter(r => r.status === 'Pending').length}</div></div>
+          </div>
+          ${body}
+        </div>`;
+    }
+
+    function renderApp() {
+      document.getElementById('app').innerHTML = currentUser ? '' : renderLogin();
+      if (currentUser) renderAdmin();
+    }
+
+    renderApp();
+  </script>
+</body>
+</html>
